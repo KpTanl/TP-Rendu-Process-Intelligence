@@ -1,0 +1,17 @@
+﻿Activité BPMN,Rôle,Min (min),Mode (min),Max (min),Moyenne théorique (min)
+Receive order by internet,Accueil / Caissier,1.0,1.5,2.0,1.5
+Approve order,Accueil / Caissier,1.5,2.5,4.0,2.6666666666666665
+Contact customer,Accueil / Caissier,2.5,4.0,6.5,4.333333333333333
+Cancel order,Accueil / Caissier,0.5,1.0,1.5,1.0
+Modify order,Accueil / Caissier,1.5,2.5,4.0,2.6666666666666665
+Take order by phone,Accueil / Caissier,2.0,3.0,4.5,3.1666666666666665
+Take order at counter,Accueil / Caissier,1.5,2.5,3.5,2.5
+Prepare,Pizzaiolo / Cuisinier,2.0,2.5,3.5,2.6666666666666665
+Bake,Pizzaiolo / Cuisinier,3.5,4.5,6.0,4.666666666666667
+Pack,Pizzaiolo / Cuisinier,0.5,1.0,1.5,1.0
+Cash (comptoir),Accueil / Caissier,0.75,1.25,2.0,1.3333333333333333
+Give order (comptoir),Accueil / Caissier,0.5,0.75,1.25,0.8333333333333334
+Plan,Livreur,1.0,2.0,3.0,2.0
+Deliver,Livreur,10.0,14.0,20.0,14.666666666666666
+Cash (livraison),Livreur,0.75,1.25,2.0,1.3333333333333333
+Give order (livraison),Livreur,0.5,0.75,1.25,0.8333333333333334

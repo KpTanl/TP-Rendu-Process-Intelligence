@@ -1,0 +1,17 @@
+﻿Activité BPMN,Rôle (Lane),Observé CSV (327 cmd),Simulé L1 (normalisé 327),Écart relatif (%)
+Receive order by internet,Accueil / Caissier,185,184.7,0.16
+Take order by phone,Accueil / Caissier,109,106.8,2.02
+Take order at counter,Accueil / Caissier,33,35.5,7.58
+Approve order,Accueil / Caissier,185,184.7,0.16
+Contact customer,Accueil / Caissier,21,18.8,10.48
+Cancel order,Accueil / Caissier,3,3.7,23.33
+Modify order,Accueil / Caissier,18,15.1,16.11
+Prepare,Pizzaiolo / Cuisinier,455,451.3,0.81
+Bake,Pizzaiolo / Cuisinier,455,451.3,0.81
+Pack,Pizzaiolo / Cuisinier,455,451.3,0.81
+Cash (comptoir),Accueil / Caissier,77,82.0,6.49
+Give order (comptoir),Accueil / Caissier,77,82.0,6.49
+Plan,Livreur,247,241.3,2.31
+Deliver,Livreur,247,241.3,2.31
+Cash (livraison),Livreur,247,241.3,2.31
+Give order (livraison),Livreur,247,241.3,2.31

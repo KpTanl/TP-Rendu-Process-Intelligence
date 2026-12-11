@@ -1,0 +1,46 @@
+# === Python 环境与缓存 ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# === Jupyter Notebook 缓存 ===
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# === IDE 与编辑器 ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.github/modernize/.runtime/
+
+# === Office / Excel 临时锁文件 ===
+~$*.xlsx
+~$*.xls
+~$*.docx
+~$*.pptx
+*.tmp
+
+# === 操作系统文件 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# === 生成产物（默认保留以便组员共享图表/报告；若不想提交可取消下面注释） ===
+# output/

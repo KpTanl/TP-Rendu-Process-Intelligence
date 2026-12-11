@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="http://www.omg.org/bpmn20" exporter="Camunda Modeler" exporterVersion="5.54.0" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+  <process id="proc_280839655" isExecutable="false">
+    <startEvent id="node_fa160814-b4bc-4c8d-b41f-2363c8636658" name="" />
+    <endEvent id="node_12efac21-d646-458c-947f-e9962f9d1c2a" name="" />
+    <subProcess id="node_0b25d434-ae14-4341-a438-7c286d04771d" name="">
+      <task id="node_eeb7480b-16c6-4040-88ab-62e18fa73916" name="Prepare" />
+      <task id="node_a73da1e2-1c4a-4943-830c-72a9d551051d" name="Vide2" />
+      <task id="node_e326ecf2-ddde-46f6-b93f-c61b96b96cf3" name="Vide1" />
+      <task id="node_c674a806-8c96-47aa-98b0-bd4b561181c3" name="Cash" />
+      <task id="node_da528ed5-ad5c-4798-ae7c-1d35a71ffef3" name="Take order by phone">
+        <incoming>node_97ae66ad-f851-4aba-a4b8-5438cff39e5f</incoming>
+      </task>
+      <task id="node_663a0791-f500-4b6b-9e4c-bc26762e232a" name="Bake" />
+      <task id="node_5b0aeb34-470b-44f6-a599-e4c0fccd5910" name="Pack" />
+      <task id="node_2d12e021-40b4-4f35-bf3b-752d76fb420b" name="Give order" />
+      <task id="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057" name="Vide3" />
+      <subProcess id="node_e977a42f-fc2d-4724-b2b6-c999f4b92597" name="">
+        <startEvent id="node_fc0a9693-d6f7-4b39-ad87-81e21943a17c" name="" />
+        <task id="node_31c4aed0-fbd1-4dcb-bed3-ae93666d0d1c" name="Deliver" />
+        <task id="node_4d6f9b3c-c8cf-4dc1-b881-7b4f40f71cd6" name="Plan" />
+        <sequenceFlow id="node_4b6d4d5b-3d0d-4390-84a0-a16311ec11ae" name="" sourceRef="node_31c4aed0-fbd1-4dcb-bed3-ae93666d0d1c" targetRef="node_332608a7-9815-42cf-b987-d03b711c3bc0" />
+        <sequenceFlow id="node_1688cc01-3465-49b1-a32e-df1fd743fcab" name="" sourceRef="node_4d6f9b3c-c8cf-4dc1-b881-7b4f40f71cd6" targetRef="node_31c4aed0-fbd1-4dcb-bed3-ae93666d0d1c" />
+        <sequenceFlow id="node_bbb3b180-0bbd-4fd3-8532-b0030efa468b" name="" sourceRef="node_fc0a9693-d6f7-4b39-ad87-81e21943a17c" targetRef="node_4d6f9b3c-c8cf-4dc1-b881-7b4f40f71cd6" />
+        <endEvent id="node_332608a7-9815-42cf-b987-d03b711c3bc0" name="" />
+      </subProcess>
+      <exclusiveGateway id="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" name="Exclusive gateway" />
+      <sequenceFlow id="node_9fb42f6b-2f11-49fa-b401-6529d7ee6ed1" name="" sourceRef="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" targetRef="node_e977a42f-fc2d-4724-b2b6-c999f4b92597" />
+      <sequenceFlow id="node_b74f9b95-3c3d-4c5a-8182-13bf76f7df0b" name="" sourceRef="node_2d12e021-40b4-4f35-bf3b-752d76fb420b" targetRef="node_75ffd381-c17a-461e-95ad-f8972a6ca306" />
+      <sequenceFlow id="node_a49c826f-3fa3-4774-8c38-26151bd4806d" name="" sourceRef="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" targetRef="node_e326ecf2-ddde-46f6-b93f-c61b96b96cf3" />
+      <sequenceFlow id="node_38f43442-fd06-4d67-b8fd-e4e9d776e994" name="" sourceRef="node_da528ed5-ad5c-4798-ae7c-1d35a71ffef3" targetRef="node_eeb7480b-16c6-4040-88ab-62e18fa73916" />
+      <sequenceFlow id="node_72a7d158-c970-4396-8e2a-7159b43f2d8d" name="" sourceRef="node_e326ecf2-ddde-46f6-b93f-c61b96b96cf3" targetRef="node_eeb7480b-16c6-4040-88ab-62e18fa73916" />
+      <sequenceFlow id="node_e139fcdf-ee46-4f83-ae82-076acedfae23" name="" sourceRef="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057" targetRef="node_2d12e021-40b4-4f35-bf3b-752d76fb420b" />
+      <sequenceFlow id="node_141470fe-f17f-4d9b-a11e-0f3862d63c98" name="" sourceRef="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057" targetRef="node_c674a806-8c96-47aa-98b0-bd4b561181c3" />
+      <sequenceFlow id="node_ba2d40ec-9b28-44d5-aeac-cfea9a71887e" name="" sourceRef="node_eeb7480b-16c6-4040-88ab-62e18fa73916" targetRef="node_663a0791-f500-4b6b-9e4c-bc26762e232a" />
+      <sequenceFlow id="node_1ebe6f3f-de84-4dc3-853e-a0efd797a780" name="" sourceRef="node_e977a42f-fc2d-4724-b2b6-c999f4b92597" targetRef="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057" />
+      <sequenceFlow id="node_65543776-6325-4916-9c87-1699859582ec" name="" sourceRef="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" targetRef="node_a73da1e2-1c4a-4943-830c-72a9d551051d" />
+      <sequenceFlow id="node_609c4743-8178-4297-8808-6bc4d809202c" name="" sourceRef="node_5b0aeb34-470b-44f6-a599-e4c0fccd5910" targetRef="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" />
+      <sequenceFlow id="node_ed70b673-6a51-4662-b891-47a8bd82f48f" name="" sourceRef="node_c674a806-8c96-47aa-98b0-bd4b561181c3" targetRef="node_75ffd381-c17a-461e-95ad-f8972a6ca306" />
+      <sequenceFlow id="node_dfce625d-f9ea-4dee-b96a-346ddeb61b92" name="" sourceRef="node_a73da1e2-1c4a-4943-830c-72a9d551051d" targetRef="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057" />
+      <sequenceFlow id="node_42527b7b-05b3-4a91-8476-30837ae7723d" name="" sourceRef="node_663a0791-f500-4b6b-9e4c-bc26762e232a" targetRef="node_5b0aeb34-470b-44f6-a599-e4c0fccd5910" />
+      <endEvent id="node_75ffd381-c17a-461e-95ad-f8972a6ca306" name="END EVENT" />
+      <sequenceFlow id="node_97ae66ad-f851-4aba-a4b8-5438cff39e5f" name="" sourceRef="node_f31952ab-2435-452d-bd90-3cbf8e8e910f" targetRef="node_da528ed5-ad5c-4798-ae7c-1d35a71ffef3" />
+      <startEvent id="node_f31952ab-2435-452d-bd90-3cbf8e8e910f" name="START EVENT">
+        <outgoing>node_97ae66ad-f851-4aba-a4b8-5438cff39e5f</outgoing>
+      </startEvent>
+    </subProcess>
+    <sequenceFlow id="node_695369b0-0463-4ab1-9ec7-4dbd38c8f623" name="" sourceRef="node_fa160814-b4bc-4c8d-b41f-2363c8636658" targetRef="node_0b25d434-ae14-4341-a438-7c286d04771d" />
+    <sequenceFlow id="node_9d27b1ee-54b4-4434-9264-99884fcf05c1" name="" sourceRef="node_0b25d434-ae14-4341-a438-7c286d04771d" targetRef="node_12efac21-d646-458c-947f-e9962f9d1c2a" />
+  </process>
+  <bpmndi:BPMNDiagram id="id_-1089767857">
+    <bpmndi:BPMNPlane bpmnElement="proc_280839655">
+      <bpmndi:BPMNShape bpmnElement="node_fa160814-b4bc-4c8d-b41f-2363c8636658">
+        <dc:Bounds x="407" y="77" width="25" height="25" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_12efac21-d646-458c-947f-e9962f9d1c2a">
+        <dc:Bounds x="870" y="587" width="25" height="25" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_0b25d434-ae14-4341-a438-7c286d04771d" isExpanded="true">
+        <dc:Bounds x="160" y="152" width="1445" height="260" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_f31952ab-2435-452d-bd90-3cbf8e8e910f">
+        <dc:Bounds x="180" y="282" width="25" height="25" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="155" y="307" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_c674a806-8c96-47aa-98b0-bd4b561181c3">
+        <dc:Bounds x="1430" y="245" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_29cfccb0-7714-44e2-a3f3-31f0a88ece0e" isMarkerVisible="true">
+        <dc:Bounds x="775" y="285" width="25" height="25" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="717.5" y="284" width="47" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_75ffd381-c17a-461e-95ad-f8972a6ca306">
+        <dc:Bounds x="1560" y="288" width="25" height="25" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1541" y="313" width="63" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_da528ed5-ad5c-4798-ae7c-1d35a71ffef3">
+        <dc:Bounds x="260" y="212" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_eeb7480b-16c6-4040-88ab-62e18fa73916">
+        <dc:Bounds x="385" y="315" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_663a0791-f500-4b6b-9e4c-bc26762e232a">
+        <dc:Bounds x="515" y="212" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_5b0aeb34-470b-44f6-a599-e4c0fccd5910">
+        <dc:Bounds x="650" y="230" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_a73da1e2-1c4a-4943-830c-72a9d551051d">
+        <dc:Bounds x="1010" y="340" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_e326ecf2-ddde-46f6-b93f-c61b96b96cf3">
+        <dc:Bounds x="550" y="340" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_a30a601a-32b3-4cb2-a9a8-3f4fd89aa057">
+        <dc:Bounds x="1290" y="330" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_2d12e021-40b4-4f35-bf3b-752d76fb420b">
+        <dc:Bounds x="1460" y="340" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_e977a42f-fc2d-4724-b2b6-c999f4b92597" isExpanded="true">
+        <dc:Bounds x="850" y="172" width="400" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_fc0a9693-d6f7-4b39-ad87-81e21943a17c">
+        <dc:Bounds x="870" y="200" width="25" height="25" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_31c4aed0-fbd1-4dcb-bed3-ae93666d0d1c">
+        <dc:Bounds x="1075" y="192" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_4d6f9b3c-c8cf-4dc1-b881-7b4f40f71cd6">
+        <dc:Bounds x="945" y="192" width="80" height="40" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="node_332608a7-9815-42cf-b987-d03b711c3bc0">
+        <dc:Bounds x="1205" y="200" width="25" height="25" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="node_bbb3b180-0bbd-4fd3-8532-b0030efa468b">
+        <di:waypoint x="883" y="225" />
+        <di:waypoint x="883" y="240" />
+        <di:waypoint x="985" y="240" />
+        <di:waypoint x="985" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_1688cc01-3465-49b1-a32e-df1fd743fcab">
+        <di:waypoint x="985" y="192" />
+        <di:waypoint x="985" y="180" />
+        <di:waypoint x="1115" y="180" />
+        <di:waypoint x="1115" y="192" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_4b6d4d5b-3d0d-4390-84a0-a16311ec11ae">
+        <di:waypoint x="1115" y="232" />
+        <di:waypoint x="1115" y="240" />
+        <di:waypoint x="1218" y="240" />
+        <di:waypoint x="1218" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_97ae66ad-f851-4aba-a4b8-5438cff39e5f">
+        <di:waypoint x="205" y="294" />
+        <di:waypoint x="233" y="294" />
+        <di:waypoint x="233" y="232" />
+        <di:waypoint x="260" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_141470fe-f17f-4d9b-a11e-0f3862d63c98">
+        <di:waypoint x="1370" y="350" />
+        <di:waypoint x="1405" y="350" />
+        <di:waypoint x="1405" y="265" />
+        <di:waypoint x="1430" y="265" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_ed70b673-6a51-4662-b891-47a8bd82f48f">
+        <di:waypoint x="1510" y="258" />
+        <di:waypoint x="1550" y="250" />
+        <di:waypoint x="1568" y="289" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_e139fcdf-ee46-4f83-ae82-076acedfae23">
+        <di:waypoint x="1370" y="350" />
+        <di:waypoint x="1400" y="350" />
+        <di:waypoint x="1400" y="360" />
+        <di:waypoint x="1460" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_b74f9b95-3c3d-4c5a-8182-13bf76f7df0b">
+        <di:waypoint x="1540" y="353" />
+        <di:waypoint x="1560" y="350" />
+        <di:waypoint x="1570" y="312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_609c4743-8178-4297-8808-6bc4d809202c">
+        <di:waypoint x="730" y="250" />
+        <di:waypoint x="788" y="250" />
+        <di:waypoint x="788" y="286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_9fb42f6b-2f11-49fa-b401-6529d7ee6ed1">
+        <di:waypoint x="800" y="297" />
+        <di:waypoint x="920" y="297" />
+        <di:waypoint x="989" y="252" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_a49c826f-3fa3-4774-8c38-26151bd4806d">
+        <di:waypoint x="788" y="310" />
+        <di:waypoint x="788" y="360" />
+        <di:waypoint x="630" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_65543776-6325-4916-9c87-1699859582ec">
+        <di:waypoint x="788" y="310" />
+        <di:waypoint x="788" y="320" />
+        <di:waypoint x="1050" y="320" />
+        <di:waypoint x="1050" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_38f43442-fd06-4d67-b8fd-e4e9d776e994">
+        <di:waypoint x="340" y="232" />
+        <di:waypoint x="363" y="232" />
+        <di:waypoint x="363" y="335" />
+        <di:waypoint x="385" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_72a7d158-c970-4396-8e2a-7159b43f2d8d">
+        <di:waypoint x="550" y="360" />
+        <di:waypoint x="508" y="360" />
+        <di:waypoint x="508" y="335" />
+        <di:waypoint x="465" y="335" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_ba2d40ec-9b28-44d5-aeac-cfea9a71887e">
+        <di:waypoint x="465" y="335" />
+        <di:waypoint x="490" y="335" />
+        <di:waypoint x="490" y="232" />
+        <di:waypoint x="515" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_42527b7b-05b3-4a91-8476-30837ae7723d">
+        <di:waypoint x="595" y="232" />
+        <di:waypoint x="620" y="232" />
+        <di:waypoint x="620" y="250" />
+        <di:waypoint x="650" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_dfce625d-f9ea-4dee-b96a-346ddeb61b92">
+        <di:waypoint x="1090" y="360" />
+        <di:waypoint x="1195" y="360" />
+        <di:waypoint x="1195" y="350" />
+        <di:waypoint x="1290" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_1ebe6f3f-de84-4dc3-853e-a0efd797a780">
+        <di:waypoint x="1250" y="212" />
+        <di:waypoint x="1330" y="212" />
+        <di:waypoint x="1330" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_695369b0-0463-4ab1-9ec7-4dbd38c8f623">
+        <di:waypoint x="420" y="102" />
+        <di:waypoint x="420" y="152" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge bpmnElement="node_9d27b1ee-54b4-4434-9264-99884fcf05c1">
+        <di:waypoint x="883" y="412" />
+        <di:waypoint x="883" y="587" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

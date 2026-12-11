@@ -1,0 +1,760 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_TakeAway_Global" targetNamespace="http://www.omg.org/bpmn20" exporter="Camunda Modeler" exporterVersion="5.54.0">
+  <collaboration id="Collaboration_TakeAway">
+    <participant id="Participant_Client" name="Client" />
+    <participant id="Participant_Pizzeria" name="Pizzeria TakeAway" processRef="Process_TakeAway_Global" />
+    <messageFlow id="MsgFlow_CounterOrder" name="Commande au comptoir" sourceRef="Participant_Client" targetRef="StartEvent_Counter" />
+    <messageFlow id="MsgFlow_PhoneOrder" name="Commande par téléphone" sourceRef="Participant_Client" targetRef="StartEvent_Phone" />
+    <messageFlow id="MsgFlow_InternetOrder" name="Commande par internet" sourceRef="Participant_Client" targetRef="StartEvent_Internet" />
+    <messageFlow id="MsgFlow_ClarifyReq" name="Demande de clarification" sourceRef="Task_ContactCustomer" targetRef="Participant_Client" />
+    <messageFlow id="MsgFlow_ClarifyResp" name="Réponse client" sourceRef="Participant_Client" targetRef="Task_ContactCustomer" />
+    <messageFlow id="MsgFlow_CancelNotice" name="Confirmation d&#39;annulation" sourceRef="Task_CancelOrder" targetRef="Participant_Client" />
+    <messageFlow id="MsgFlow_PayCounter" name="Paiement (comptoir)" sourceRef="Participant_Client" targetRef="Task_CashCounter" />
+    <messageFlow id="MsgFlow_GiveCounter" name="Remise commande (comptoir)" sourceRef="Task_GiveCounter" targetRef="Participant_Client" />
+    <messageFlow id="MsgFlow_PayDelivery" name="Paiement (livraison)" sourceRef="Participant_Client" targetRef="Task_CashDelivery" />
+    <messageFlow id="MsgFlow_GiveDelivery" name="Remise commande (livraison)" sourceRef="Task_GiveDelivery" targetRef="Participant_Client" />
+  </collaboration>
+  <dataStore id="DataStore_PizzasInfo" name="Catalogue Pizzas (PizzasInfo)" />
+  <process id="Process_TakeAway_Global" name="Gestion globale des commandes TakeAway" isExecutable="false">
+    <laneSet id="LaneSet_TakeAway">
+      <lane id="Lane_Clerk" name="Employé d&#39;accueil / Caissier (William)">
+        <flowNodeRef>StartEvent_Internet</flowNodeRef>
+        <flowNodeRef>StartEvent_Phone</flowNodeRef>
+        <flowNodeRef>StartEvent_Counter</flowNodeRef>
+        <flowNodeRef>Task_ReceiveInternet</flowNodeRef>
+        <flowNodeRef>Task_TakePhone</flowNodeRef>
+        <flowNodeRef>Task_TakeCounter</flowNodeRef>
+        <flowNodeRef>Task_ApproveOrder</flowNodeRef>
+        <flowNodeRef>Gateway_Approve</flowNodeRef>
+        <flowNodeRef>Task_ContactCustomer</flowNodeRef>
+        <flowNodeRef>Gateway_CustomerDecision</flowNodeRef>
+        <flowNodeRef>Task_CancelOrder</flowNodeRef>
+        <flowNodeRef>EndEvent_Cancelled</flowNodeRef>
+        <flowNodeRef>Task_ModifyOrder</flowNodeRef>
+        <flowNodeRef>Gateway_ChannelMerge</flowNodeRef>
+        <flowNodeRef>Gateway_AndCounterSplit</flowNodeRef>
+        <flowNodeRef>Task_CashCounter</flowNodeRef>
+        <flowNodeRef>Task_GiveCounter</flowNodeRef>
+        <flowNodeRef>Gateway_AndCounterJoin</flowNodeRef>
+        <flowNodeRef>Gateway_EndMerge</flowNodeRef>
+        <flowNodeRef>EndEvent_Completed</flowNodeRef>
+      </lane>
+      <lane id="Lane_Chef" name="Pizzaiolo / Cuisinier (Patrick, Robert)">
+        <flowNodeRef>Gateway_PrepJoin</flowNodeRef>
+        <flowNodeRef>Task_Prepare</flowNodeRef>
+        <flowNodeRef>Task_Bake</flowNodeRef>
+        <flowNodeRef>Task_Pack</flowNodeRef>
+        <flowNodeRef>Gateway_MorePizzas</flowNodeRef>
+        <flowNodeRef>Gateway_DeliveryCheck</flowNodeRef>
+      </lane>
+      <lane id="Lane_Driver" name="Livreur (Jack, Paul, Richard, Harry)">
+        <flowNodeRef>Task_Plan</flowNodeRef>
+        <flowNodeRef>Task_Deliver</flowNodeRef>
+        <flowNodeRef>Gateway_AndDeliverySplit</flowNodeRef>
+        <flowNodeRef>Task_CashDelivery</flowNodeRef>
+        <flowNodeRef>Task_GiveDelivery</flowNodeRef>
+        <flowNodeRef>Gateway_AndDeliveryJoin</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="StartEvent_Internet" name="Commande Internet reçue">
+      <outgoing>Flow_StartInternet</outgoing>
+      <messageEventDefinition id="MsgDef_Internet" />
+    </startEvent>
+    <startEvent id="StartEvent_Phone" name="Commande téléphone reçue">
+      <outgoing>Flow_StartPhone</outgoing>
+      <messageEventDefinition id="MsgDef_Phone" />
+    </startEvent>
+    <startEvent id="StartEvent_Counter" name="Commande comptoir reçue">
+      <outgoing>Flow_StartCounter</outgoing>
+      <messageEventDefinition id="MsgDef_Counter" />
+    </startEvent>
+    <task id="Task_ReceiveInternet" name="Receive order by internet">
+      <incoming>Flow_StartInternet</incoming>
+      <outgoing>Flow_Internet_Approve</outgoing>
+    </task>
+    <task id="Task_TakePhone" name="Take order by phone">
+      <incoming>Flow_StartPhone</incoming>
+      <outgoing>Flow_Phone_Merge</outgoing>
+      <property id="Property_Phone_PizzasInfo" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_PizzasInfo_To_Phone">
+        <sourceRef>DataStoreRef_PizzasInfo</sourceRef>
+        <targetRef>Property_Phone_PizzasInfo</targetRef>
+      </dataInputAssociation>
+    </task>
+    <task id="Task_TakeCounter" name="Take order at counter">
+      <incoming>Flow_StartCounter</incoming>
+      <outgoing>Flow_Counter_Merge</outgoing>
+      <property id="Property_Counter_PizzasInfo" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_PizzasInfo_To_Counter">
+        <sourceRef>DataStoreRef_PizzasInfo</sourceRef>
+        <targetRef>Property_Counter_PizzasInfo</targetRef>
+      </dataInputAssociation>
+    </task>
+    <task id="Task_ApproveOrder" name="Approve order">
+      <incoming>Flow_Internet_Approve</incoming>
+      <outgoing>Flow_Approve_Gateway</outgoing>
+      <property id="Property_Approve_PizzasInfo" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_PizzasInfo_To_Approve">
+        <sourceRef>DataStoreRef_PizzasInfo</sourceRef>
+        <targetRef>Property_Approve_PizzasInfo</targetRef>
+      </dataInputAssociation>
+    </task>
+    <exclusiveGateway id="Gateway_Approve" name="Commande valide ?" gatewayDirection="Diverging">
+      <incoming>Flow_Approve_Gateway</incoming>
+      <outgoing>Flow_Approve_Valid</outgoing>
+      <outgoing>Flow_Approve_Invalid</outgoing>
+    </exclusiveGateway>
+    <task id="Task_ContactCustomer" name="Contact customer">
+      <incoming>Flow_Approve_Invalid</incoming>
+      <outgoing>Flow_Contact_Decision</outgoing>
+      <property id="Property_Contact_Client" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_Client_To_Contact">
+        <sourceRef>DataObjectRef_Client</sourceRef>
+        <targetRef>Property_Contact_Client</targetRef>
+      </dataInputAssociation>
+    </task>
+    <exclusiveGateway id="Gateway_CustomerDecision" name="Décision client ?" gatewayDirection="Diverging">
+      <incoming>Flow_Contact_Decision</incoming>
+      <outgoing>Flow_Decision_Cancel</outgoing>
+      <outgoing>Flow_Decision_Modify</outgoing>
+    </exclusiveGateway>
+    <task id="Task_CancelOrder" name="Cancel order">
+      <incoming>Flow_Decision_Cancel</incoming>
+      <outgoing>Flow_Cancel_End</outgoing>
+    </task>
+    <endEvent id="EndEvent_Cancelled" name="Commande annulée">
+      <incoming>Flow_Cancel_End</incoming>
+    </endEvent>
+    <task id="Task_ModifyOrder" name="Modify order">
+      <incoming>Flow_Decision_Modify</incoming>
+      <outgoing>Flow_Modify_Merge</outgoing>
+      <dataOutputAssociation id="DataAssoc_Modify_To_Order">
+        <targetRef>DataObjectRef_Order</targetRef>
+      </dataOutputAssociation>
+    </task>
+    <exclusiveGateway id="Gateway_ChannelMerge" name="Fusion des canaux" gatewayDirection="Converging">
+      <incoming>Flow_Counter_Merge</incoming>
+      <incoming>Flow_Phone_Merge</incoming>
+      <incoming>Flow_Approve_Valid</incoming>
+      <incoming>Flow_Modify_Merge</incoming>
+      <outgoing>Flow_ChannelMerge_Prep</outgoing>
+    </exclusiveGateway>
+    <exclusiveGateway id="Gateway_PrepJoin" name="Boucle pizza" gatewayDirection="Converging">
+      <incoming>Flow_ChannelMerge_Prep</incoming>
+      <incoming>Flow_MorePizzas_Yes</incoming>
+      <outgoing>Flow_PrepJoin_Prepare</outgoing>
+    </exclusiveGateway>
+    <task id="Task_Prepare" name="Prepare">
+      <incoming>Flow_PrepJoin_Prepare</incoming>
+      <outgoing>Flow_Prepare_Bake</outgoing>
+      <property id="Property_Prepare_Order" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_Order_To_Prepare">
+        <sourceRef>DataObjectRef_Order</sourceRef>
+        <targetRef>Property_Prepare_Order</targetRef>
+      </dataInputAssociation>
+    </task>
+    <task id="Task_Bake" name="Bake">
+      <incoming>Flow_Prepare_Bake</incoming>
+      <outgoing>Flow_Bake_Pack</outgoing>
+    </task>
+    <task id="Task_Pack" name="Pack">
+      <incoming>Flow_Bake_Pack</incoming>
+      <outgoing>Flow_Pack_MorePizzas</outgoing>
+    </task>
+    <exclusiveGateway id="Gateway_MorePizzas" name="Autre pizza ?" gatewayDirection="Diverging">
+      <incoming>Flow_Pack_MorePizzas</incoming>
+      <outgoing>Flow_MorePizzas_Yes</outgoing>
+      <outgoing>Flow_MorePizzas_No</outgoing>
+    </exclusiveGateway>
+    <exclusiveGateway id="Gateway_DeliveryCheck" name="Livraison ?" gatewayDirection="Diverging">
+      <incoming>Flow_MorePizzas_No</incoming>
+      <outgoing>Flow_Delivery_No</outgoing>
+      <outgoing>Flow_Delivery_Yes</outgoing>
+    </exclusiveGateway>
+    <parallelGateway id="Gateway_AndCounterSplit" name="Parallèle comptoir" gatewayDirection="Diverging">
+      <incoming>Flow_Delivery_No</incoming>
+      <outgoing>Flow_CounterSplit_Cash</outgoing>
+      <outgoing>Flow_CounterSplit_Give</outgoing>
+    </parallelGateway>
+    <task id="Task_CashCounter" name="Cash (comptoir)">
+      <incoming>Flow_CounterSplit_Cash</incoming>
+      <outgoing>Flow_CashCounter_Join</outgoing>
+      <dataOutputAssociation id="DataAssoc_CashCounter_To_Invoice">
+        <targetRef>DataObjectRef_InvoiceCounter</targetRef>
+      </dataOutputAssociation>
+    </task>
+    <task id="Task_GiveCounter" name="Give order (comptoir)">
+      <incoming>Flow_CounterSplit_Give</incoming>
+      <outgoing>Flow_GiveCounter_Join</outgoing>
+    </task>
+    <parallelGateway id="Gateway_AndCounterJoin" name="Synchro comptoir" gatewayDirection="Converging">
+      <incoming>Flow_CashCounter_Join</incoming>
+      <incoming>Flow_GiveCounter_Join</incoming>
+      <outgoing>Flow_CounterJoin_EndMerge</outgoing>
+    </parallelGateway>
+    <task id="Task_Plan" name="Plan">
+      <incoming>Flow_Delivery_Yes</incoming>
+      <outgoing>Flow_Plan_Deliver</outgoing>
+      <dataOutputAssociation id="DataAssoc_Plan_To_DeliveryPlan">
+        <targetRef>DataObjectRef_DeliveryPlan</targetRef>
+      </dataOutputAssociation>
+    </task>
+    <task id="Task_Deliver" name="Deliver">
+      <incoming>Flow_Plan_Deliver</incoming>
+      <outgoing>Flow_Deliver_Split</outgoing>
+      <property id="Property_Deliver_Plan" name="__targetRef_placeholder" />
+      <dataInputAssociation id="DataAssoc_DeliveryPlan_To_Deliver">
+        <sourceRef>DataObjectRef_DeliveryPlan</sourceRef>
+        <targetRef>Property_Deliver_Plan</targetRef>
+      </dataInputAssociation>
+    </task>
+    <parallelGateway id="Gateway_AndDeliverySplit" name="Parallèle livraison" gatewayDirection="Diverging">
+      <incoming>Flow_Deliver_Split</incoming>
+      <outgoing>Flow_DeliverySplit_Cash</outgoing>
+      <outgoing>Flow_DeliverySplit_Give</outgoing>
+    </parallelGateway>
+    <task id="Task_CashDelivery" name="Cash (livraison)">
+      <incoming>Flow_DeliverySplit_Cash</incoming>
+      <outgoing>Flow_CashDelivery_Join</outgoing>
+      <dataOutputAssociation id="DataAssoc_CashDelivery_To_Invoice">
+        <targetRef>DataObjectRef_InvoiceDelivery</targetRef>
+      </dataOutputAssociation>
+    </task>
+    <task id="Task_GiveDelivery" name="Give order (livraison)">
+      <incoming>Flow_DeliverySplit_Give</incoming>
+      <outgoing>Flow_GiveDelivery_Join</outgoing>
+    </task>
+    <parallelGateway id="Gateway_AndDeliveryJoin" name="Synchro livraison" gatewayDirection="Converging">
+      <incoming>Flow_CashDelivery_Join</incoming>
+      <incoming>Flow_GiveDelivery_Join</incoming>
+      <outgoing>Flow_DeliveryJoin_EndMerge</outgoing>
+    </parallelGateway>
+    <exclusiveGateway id="Gateway_EndMerge" name="Fin globale" gatewayDirection="Converging">
+      <incoming>Flow_CounterJoin_EndMerge</incoming>
+      <incoming>Flow_DeliveryJoin_EndMerge</incoming>
+      <outgoing>Flow_EndMerge_Completed</outgoing>
+    </exclusiveGateway>
+    <endEvent id="EndEvent_Completed" name="Commande terminée">
+      <incoming>Flow_EndMerge_Completed</incoming>
+    </endEvent>
+    <dataObject id="DataObject_Order" name="Commande" />
+    <dataObject id="DataObject_Client" name="Fiche Client" />
+    <dataObject id="DataObject_DeliveryPlan" name="Plan de livraison" />
+    <dataObject id="DataObject_Invoice" name="Facture / Paiement" />
+    <dataStoreReference id="DataStoreRef_PizzasInfo" name="Catalogue Pizzas (PizzasInfo)" dataStoreRef="DataStore_PizzasInfo" />
+    <dataObjectReference id="DataObjectRef_Client" name="Fiche Client (Type, District, Contact)" dataObjectRef="DataObject_Client" />
+    <dataObjectReference id="DataObjectRef_Order" name="Commande (Mode, Livraison, Pizzas, Statut)" dataObjectRef="DataObject_Order" />
+    <dataObjectReference id="DataObjectRef_DeliveryPlan" name="Plan de livraison (District, Livreur)" dataObjectRef="DataObject_DeliveryPlan" />
+    <dataObjectReference id="DataObjectRef_InvoiceCounter" name="Facture / Paiement (Revenue, Cost)" dataObjectRef="DataObject_Invoice" />
+    <dataObjectReference id="DataObjectRef_InvoiceDelivery" name="Facture / Paiement (Revenue, Cost)" dataObjectRef="DataObject_Invoice" />
+    <sequenceFlow id="Flow_StartInternet" sourceRef="StartEvent_Internet" targetRef="Task_ReceiveInternet" />
+    <sequenceFlow id="Flow_StartPhone" sourceRef="StartEvent_Phone" targetRef="Task_TakePhone" />
+    <sequenceFlow id="Flow_StartCounter" sourceRef="StartEvent_Counter" targetRef="Task_TakeCounter" />
+    <sequenceFlow id="Flow_Internet_Approve" sourceRef="Task_ReceiveInternet" targetRef="Task_ApproveOrder" />
+    <sequenceFlow id="Flow_Approve_Gateway" sourceRef="Task_ApproveOrder" targetRef="Gateway_Approve" />
+    <sequenceFlow id="Flow_Approve_Valid" name="Oui (valide)" sourceRef="Gateway_Approve" targetRef="Gateway_ChannelMerge">
+      <conditionExpression xsi:type="tFormalExpression">commandeValide == true</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Approve_Invalid" name="Non (anomalie)" sourceRef="Gateway_Approve" targetRef="Task_ContactCustomer">
+      <conditionExpression xsi:type="tFormalExpression">commandeValide == false</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Contact_Decision" sourceRef="Task_ContactCustomer" targetRef="Gateway_CustomerDecision" />
+    <sequenceFlow id="Flow_Decision_Cancel" name="Annuler" sourceRef="Gateway_CustomerDecision" targetRef="Task_CancelOrder">
+      <conditionExpression xsi:type="tFormalExpression">decisionClient == 'Annuler'</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Cancel_End" sourceRef="Task_CancelOrder" targetRef="EndEvent_Cancelled" />
+    <sequenceFlow id="Flow_Decision_Modify" name="Modifier" sourceRef="Gateway_CustomerDecision" targetRef="Task_ModifyOrder">
+      <conditionExpression xsi:type="tFormalExpression">decisionClient == 'Modifier'</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Modify_Merge" sourceRef="Task_ModifyOrder" targetRef="Gateway_ChannelMerge" />
+    <sequenceFlow id="Flow_Phone_Merge" sourceRef="Task_TakePhone" targetRef="Gateway_ChannelMerge" />
+    <sequenceFlow id="Flow_Counter_Merge" sourceRef="Task_TakeCounter" targetRef="Gateway_ChannelMerge" />
+    <sequenceFlow id="Flow_ChannelMerge_Prep" sourceRef="Gateway_ChannelMerge" targetRef="Gateway_PrepJoin" />
+    <sequenceFlow id="Flow_PrepJoin_Prepare" sourceRef="Gateway_PrepJoin" targetRef="Task_Prepare" />
+    <sequenceFlow id="Flow_Prepare_Bake" sourceRef="Task_Prepare" targetRef="Task_Bake" />
+    <sequenceFlow id="Flow_Bake_Pack" sourceRef="Task_Bake" targetRef="Task_Pack" />
+    <sequenceFlow id="Flow_Pack_MorePizzas" sourceRef="Task_Pack" targetRef="Gateway_MorePizzas" />
+    <sequenceFlow id="Flow_MorePizzas_Yes" name="Oui (pizza suivante)" sourceRef="Gateway_MorePizzas" targetRef="Gateway_PrepJoin">
+      <conditionExpression xsi:type="tFormalExpression">pizzasRestantes &gt; 0</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_MorePizzas_No" name="Non (toutes prêtes)" sourceRef="Gateway_MorePizzas" targetRef="Gateway_DeliveryCheck">
+      <conditionExpression xsi:type="tFormalExpression">pizzasRestantes == 0</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Delivery_No" name="Non (retrait comptoir)" sourceRef="Gateway_DeliveryCheck" targetRef="Gateway_AndCounterSplit">
+      <conditionExpression xsi:type="tFormalExpression">modeCommande == 'Counter' or (modeCommande == 'Phone' and livraison == false)</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_Delivery_Yes" name="Oui (livraison)" sourceRef="Gateway_DeliveryCheck" targetRef="Task_Plan">
+      <conditionExpression xsi:type="tFormalExpression">modeCommande == 'Internet' or (modeCommande == 'Phone' and livraison == true)</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="Flow_CounterSplit_Cash" sourceRef="Gateway_AndCounterSplit" targetRef="Task_CashCounter" />
+    <sequenceFlow id="Flow_CounterSplit_Give" sourceRef="Gateway_AndCounterSplit" targetRef="Task_GiveCounter" />
+    <sequenceFlow id="Flow_CashCounter_Join" sourceRef="Task_CashCounter" targetRef="Gateway_AndCounterJoin" />
+    <sequenceFlow id="Flow_GiveCounter_Join" sourceRef="Task_GiveCounter" targetRef="Gateway_AndCounterJoin" />
+    <sequenceFlow id="Flow_CounterJoin_EndMerge" sourceRef="Gateway_AndCounterJoin" targetRef="Gateway_EndMerge" />
+    <sequenceFlow id="Flow_Plan_Deliver" sourceRef="Task_Plan" targetRef="Task_Deliver" />
+    <sequenceFlow id="Flow_Deliver_Split" sourceRef="Task_Deliver" targetRef="Gateway_AndDeliverySplit" />
+    <sequenceFlow id="Flow_DeliverySplit_Cash" sourceRef="Gateway_AndDeliverySplit" targetRef="Task_CashDelivery" />
+    <sequenceFlow id="Flow_DeliverySplit_Give" sourceRef="Gateway_AndDeliverySplit" targetRef="Task_GiveDelivery" />
+    <sequenceFlow id="Flow_CashDelivery_Join" sourceRef="Task_CashDelivery" targetRef="Gateway_AndDeliveryJoin" />
+    <sequenceFlow id="Flow_GiveDelivery_Join" sourceRef="Task_GiveDelivery" targetRef="Gateway_AndDeliveryJoin" />
+    <sequenceFlow id="Flow_DeliveryJoin_EndMerge" sourceRef="Gateway_AndDeliveryJoin" targetRef="Gateway_EndMerge" />
+    <sequenceFlow id="Flow_EndMerge_Completed" sourceRef="Gateway_EndMerge" targetRef="EndEvent_Completed" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_TakeAway_Global">
+    <bpmndi:BPMNPlane id="BPMNPlane_TakeAway_Global" bpmnElement="Collaboration_TakeAway">
+      <bpmndi:BPMNShape id="Shape_Participant_Client" bpmnElement="Participant_Client" isHorizontal="true">
+        <dc:Bounds x="120" y="40" width="2220" height="70" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Participant_Pizzeria" bpmnElement="Participant_Pizzeria" isHorizontal="true">
+        <dc:Bounds x="120" y="160" width="2220" height="780" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Driver" bpmnElement="Lane_Driver" isHorizontal="true">
+        <dc:Bounds x="150" y="690" width="2190" height="250" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Chef" bpmnElement="Lane_Chef" isHorizontal="true">
+        <dc:Bounds x="150" y="500" width="2190" height="190" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Clerk" bpmnElement="Lane_Clerk" isHorizontal="true">
+        <dc:Bounds x="150" y="160" width="2190" height="340" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEvent_Internet" bpmnElement="StartEvent_Internet">
+        <dc:Bounds x="280" y="207" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEvent_Phone" bpmnElement="StartEvent_Phone">
+        <dc:Bounds x="230" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEvent_Counter" bpmnElement="StartEvent_Counter">
+        <dc:Bounds x="180" y="412" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ReceiveInternet" bpmnElement="Task_ReceiveInternet">
+        <dc:Bounds x="360" y="191" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_TakePhone" bpmnElement="Task_TakePhone">
+        <dc:Bounds x="360" y="296" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_TakeCounter" bpmnElement="Task_TakeCounter">
+        <dc:Bounds x="360" y="396" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ApproveOrder" bpmnElement="Task_ApproveOrder">
+        <dc:Bounds x="530" y="191" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Approve" bpmnElement="Gateway_Approve" isMarkerVisible="true">
+        <dc:Bounds x="700" y="200" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="705" y="251" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ContactCustomer" bpmnElement="Task_ContactCustomer">
+        <dc:Bounds x="810" y="191" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_CustomerDecision" bpmnElement="Gateway_CustomerDecision" isMarkerVisible="true">
+        <dc:Bounds x="985" y="200" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CancelOrder" bpmnElement="Task_CancelOrder">
+        <dc:Bounds x="1100" y="191" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent_Cancelled" bpmnElement="EndEvent_Cancelled">
+        <dc:Bounds x="1285" y="207" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_ModifyOrder" bpmnElement="Task_ModifyOrder">
+        <dc:Bounds x="1100" y="300" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_ChannelMerge" bpmnElement="Gateway_ChannelMerge" isMarkerVisible="true">
+        <dc:Bounds x="700" y="405" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="636" y="416" width="54" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_PrepJoin" bpmnElement="Gateway_PrepJoin" isMarkerVisible="true">
+        <dc:Bounds x="700" y="555" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Prepare" bpmnElement="Task_Prepare">
+        <dc:Bounds x="810" y="546" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Bake" bpmnElement="Task_Bake">
+        <dc:Bounds x="980" y="546" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Pack" bpmnElement="Task_Pack">
+        <dc:Bounds x="1150" y="546" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_MorePizzas" bpmnElement="Gateway_MorePizzas" isMarkerVisible="true">
+        <dc:Bounds x="1325" y="555" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_DeliveryCheck" bpmnElement="Gateway_DeliveryCheck" isMarkerVisible="true">
+        <dc:Bounds x="1470" y="555" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_AndCounterSplit" bpmnElement="Gateway_AndCounterSplit">
+        <dc:Bounds x="1530" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CashCounter" bpmnElement="Task_CashCounter">
+        <dc:Bounds x="1635" y="216" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_GiveCounter" bpmnElement="Task_GiveCounter">
+        <dc:Bounds x="1635" y="356" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_AndCounterJoin" bpmnElement="Gateway_AndCounterJoin">
+        <dc:Bounds x="1810" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Plan" bpmnElement="Task_Plan">
+        <dc:Bounds x="1550" y="786" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Deliver" bpmnElement="Task_Deliver">
+        <dc:Bounds x="1710" y="786" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_AndDeliverySplit" bpmnElement="Gateway_AndDeliverySplit">
+        <dc:Bounds x="1870" y="795" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_CashDelivery" bpmnElement="Task_CashDelivery">
+        <dc:Bounds x="1965" y="730" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_GiveDelivery" bpmnElement="Task_GiveDelivery">
+        <dc:Bounds x="1965" y="842" width="120" height="68" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_AndDeliveryJoin" bpmnElement="Gateway_AndDeliveryJoin">
+        <dc:Bounds x="2130" y="795" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_EndMerge" bpmnElement="Gateway_EndMerge" isMarkerVisible="true">
+        <dc:Bounds x="2130" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEvent_Completed" bpmnElement="EndEvent_Completed">
+        <dc:Bounds x="2230" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataStoreRef_PizzasInfo" bpmnElement="DataStoreRef_PizzasInfo">
+        <dc:Bounds x="565" y="285" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjectRef_Client" bpmnElement="DataObjectRef_Client">
+        <dc:Bounds x="852" y="295" width="36" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjectRef_Order" bpmnElement="DataObjectRef_Order">
+        <dc:Bounds x="915" y="420" width="36" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjectRef_DeliveryPlan" bpmnElement="DataObjectRef_DeliveryPlan">
+        <dc:Bounds x="1670" y="705" width="36" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjectRef_InvoiceCounter" bpmnElement="DataObjectRef_InvoiceCounter">
+        <dc:Bounds x="1895" y="210" width="36" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataObjectRef_InvoiceDelivery" bpmnElement="DataObjectRef_InvoiceDelivery">
+        <dc:Bounds x="2205" y="720" width="36" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_StartInternet" bpmnElement="Flow_StartInternet">
+        <di:waypoint x="316" y="225" />
+        <di:waypoint x="360" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StartPhone" bpmnElement="Flow_StartPhone">
+        <di:waypoint x="266" y="330" />
+        <di:waypoint x="360" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_StartCounter" bpmnElement="Flow_StartCounter">
+        <di:waypoint x="216" y="430" />
+        <di:waypoint x="360" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Internet_Approve" bpmnElement="Flow_Internet_Approve">
+        <di:waypoint x="480" y="225" />
+        <di:waypoint x="530" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Approve_Gateway" bpmnElement="Flow_Approve_Gateway">
+        <di:waypoint x="650" y="225" />
+        <di:waypoint x="700" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Approve_Valid" bpmnElement="Flow_Approve_Valid">
+        <di:waypoint x="725" y="250" />
+        <di:waypoint x="725" y="405" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Approve_Invalid" bpmnElement="Flow_Approve_Invalid">
+        <di:waypoint x="750" y="225" />
+        <di:waypoint x="810" y="225" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Contact_Decision" bpmnElement="Flow_Contact_Decision">
+        <di:waypoint x="930" y="225" />
+        <di:waypoint x="985" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Decision_Cancel" bpmnElement="Flow_Decision_Cancel">
+        <di:waypoint x="1035" y="225" />
+        <di:waypoint x="1100" y="225" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Cancel_End" bpmnElement="Flow_Cancel_End">
+        <di:waypoint x="1220" y="225" />
+        <di:waypoint x="1285" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Decision_Modify" bpmnElement="Flow_Decision_Modify">
+        <di:waypoint x="1010" y="250" />
+        <di:waypoint x="1010" y="334" />
+        <di:waypoint x="1100" y="334" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Modify_Merge" bpmnElement="Flow_Modify_Merge">
+        <di:waypoint x="1160" y="368" />
+        <di:waypoint x="1160" y="485" />
+        <di:waypoint x="790" y="485" />
+        <di:waypoint x="790" y="430" />
+        <di:waypoint x="750" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Phone_Merge" bpmnElement="Flow_Phone_Merge">
+        <di:waypoint x="480" y="330" />
+        <di:waypoint x="505" y="330" />
+        <di:waypoint x="505" y="420" />
+        <di:waypoint x="710" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Counter_Merge" bpmnElement="Flow_Counter_Merge">
+        <di:waypoint x="480" y="440" />
+        <di:waypoint x="710" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_ChannelMerge_Prep" bpmnElement="Flow_ChannelMerge_Prep">
+        <di:waypoint x="725" y="455" />
+        <di:waypoint x="725" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_PrepJoin_Prepare" bpmnElement="Flow_PrepJoin_Prepare">
+        <di:waypoint x="750" y="580" />
+        <di:waypoint x="810" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Prepare_Bake" bpmnElement="Flow_Prepare_Bake">
+        <di:waypoint x="930" y="580" />
+        <di:waypoint x="980" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Bake_Pack" bpmnElement="Flow_Bake_Pack">
+        <di:waypoint x="1100" y="580" />
+        <di:waypoint x="1150" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Pack_MorePizzas" bpmnElement="Flow_Pack_MorePizzas">
+        <di:waypoint x="1270" y="580" />
+        <di:waypoint x="1325" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_MorePizzas_Yes" bpmnElement="Flow_MorePizzas_Yes">
+        <di:waypoint x="1350" y="605" />
+        <di:waypoint x="1350" y="655" />
+        <di:waypoint x="725" y="655" />
+        <di:waypoint x="725" y="605" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_MorePizzas_No" bpmnElement="Flow_MorePizzas_No">
+        <di:waypoint x="1375" y="580" />
+        <di:waypoint x="1470" y="580" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Delivery_No" bpmnElement="Flow_Delivery_No">
+        <di:waypoint x="1495" y="555" />
+        <di:waypoint x="1495" y="320" />
+        <di:waypoint x="1530" y="320" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Delivery_Yes" bpmnElement="Flow_Delivery_Yes">
+        <di:waypoint x="1495" y="605" />
+        <di:waypoint x="1495" y="820" />
+        <di:waypoint x="1550" y="820" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CounterSplit_Cash" bpmnElement="Flow_CounterSplit_Cash">
+        <di:waypoint x="1555" y="295" />
+        <di:waypoint x="1555" y="250" />
+        <di:waypoint x="1635" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CounterSplit_Give" bpmnElement="Flow_CounterSplit_Give">
+        <di:waypoint x="1555" y="345" />
+        <di:waypoint x="1555" y="390" />
+        <di:waypoint x="1635" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CashCounter_Join" bpmnElement="Flow_CashCounter_Join">
+        <di:waypoint x="1755" y="250" />
+        <di:waypoint x="1835" y="250" />
+        <di:waypoint x="1835" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_GiveCounter_Join" bpmnElement="Flow_GiveCounter_Join">
+        <di:waypoint x="1755" y="390" />
+        <di:waypoint x="1835" y="390" />
+        <di:waypoint x="1835" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CounterJoin_EndMerge" bpmnElement="Flow_CounterJoin_EndMerge">
+        <di:waypoint x="1860" y="320" />
+        <di:waypoint x="2130" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Plan_Deliver" bpmnElement="Flow_Plan_Deliver">
+        <di:waypoint x="1670" y="820" />
+        <di:waypoint x="1710" y="820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Deliver_Split" bpmnElement="Flow_Deliver_Split">
+        <di:waypoint x="1830" y="820" />
+        <di:waypoint x="1870" y="820" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DeliverySplit_Cash" bpmnElement="Flow_DeliverySplit_Cash">
+        <di:waypoint x="1895" y="795" />
+        <di:waypoint x="1895" y="764" />
+        <di:waypoint x="1965" y="764" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DeliverySplit_Give" bpmnElement="Flow_DeliverySplit_Give">
+        <di:waypoint x="1895" y="845" />
+        <di:waypoint x="1895" y="876" />
+        <di:waypoint x="1965" y="876" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_CashDelivery_Join" bpmnElement="Flow_CashDelivery_Join">
+        <di:waypoint x="2085" y="764" />
+        <di:waypoint x="2155" y="764" />
+        <di:waypoint x="2155" y="795" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_GiveDelivery_Join" bpmnElement="Flow_GiveDelivery_Join">
+        <di:waypoint x="2085" y="876" />
+        <di:waypoint x="2155" y="876" />
+        <di:waypoint x="2155" y="845" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_DeliveryJoin_EndMerge" bpmnElement="Flow_DeliveryJoin_EndMerge">
+        <di:waypoint x="2180" y="820" />
+        <di:waypoint x="2195" y="820" />
+        <di:waypoint x="2195" y="375" />
+        <di:waypoint x="2155" y="375" />
+        <di:waypoint x="2155" y="345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_EndMerge_Completed" bpmnElement="Flow_EndMerge_Completed">
+        <di:waypoint x="2180" y="320" />
+        <di:waypoint x="2230" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_PizzasInfo_To_Phone" bpmnElement="DataAssoc_PizzasInfo_To_Phone">
+        <di:waypoint x="565" y="310" />
+        <di:waypoint x="480" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_PizzasInfo_To_Counter" bpmnElement="DataAssoc_PizzasInfo_To_Counter">
+        <di:waypoint x="590" y="335" />
+        <di:waypoint x="590" y="385" />
+        <di:waypoint x="450" y="385" />
+        <di:waypoint x="450" y="396" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_PizzasInfo_To_Approve" bpmnElement="DataAssoc_PizzasInfo_To_Approve">
+        <di:waypoint x="590" y="285" />
+        <di:waypoint x="590" y="259" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Client_To_Contact" bpmnElement="DataAssoc_Client_To_Contact">
+        <di:waypoint x="870" y="295" />
+        <di:waypoint x="870" y="259" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Modify_To_Order" bpmnElement="DataAssoc_Modify_To_Order">
+        <di:waypoint x="1125" y="368" />
+        <di:waypoint x="1125" y="445" />
+        <di:waypoint x="951" y="445" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Order_To_Prepare" bpmnElement="DataAssoc_Order_To_Prepare">
+        <di:waypoint x="915" y="445" />
+        <di:waypoint x="870" y="445" />
+        <di:waypoint x="870" y="546" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_CashCounter_To_Invoice" bpmnElement="DataAssoc_CashCounter_To_Invoice">
+        <di:waypoint x="1735" y="216" />
+        <di:waypoint x="1735" y="185" />
+        <di:waypoint x="1913" y="185" />
+        <di:waypoint x="1913" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_Plan_To_DeliveryPlan" bpmnElement="DataAssoc_Plan_To_DeliveryPlan">
+        <di:waypoint x="1610" y="786" />
+        <di:waypoint x="1610" y="730" />
+        <di:waypoint x="1670" y="730" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_DeliveryPlan_To_Deliver" bpmnElement="DataAssoc_DeliveryPlan_To_Deliver">
+        <di:waypoint x="1706" y="730" />
+        <di:waypoint x="1770" y="730" />
+        <di:waypoint x="1770" y="786" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_CashDelivery_To_Invoice" bpmnElement="DataAssoc_CashDelivery_To_Invoice">
+        <di:waypoint x="2065" y="730" />
+        <di:waypoint x="2065" y="705" />
+        <di:waypoint x="2223" y="705" />
+        <di:waypoint x="2223" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_CounterOrder" bpmnElement="MsgFlow_CounterOrder">
+        <di:waypoint x="198" y="110" />
+        <di:waypoint x="198" y="412" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_PhoneOrder" bpmnElement="MsgFlow_PhoneOrder">
+        <di:waypoint x="248" y="110" />
+        <di:waypoint x="248" y="312" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_InternetOrder" bpmnElement="MsgFlow_InternetOrder">
+        <di:waypoint x="298" y="110" />
+        <di:waypoint x="298" y="207" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_ClarifyReq" bpmnElement="MsgFlow_ClarifyReq">
+        <di:waypoint x="850" y="191" />
+        <di:waypoint x="850" y="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_ClarifyResp" bpmnElement="MsgFlow_ClarifyResp">
+        <di:waypoint x="890" y="110" />
+        <di:waypoint x="890" y="191" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_CancelNotice" bpmnElement="MsgFlow_CancelNotice">
+        <di:waypoint x="1160" y="191" />
+        <di:waypoint x="1160" y="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_PayCounter" bpmnElement="MsgFlow_PayCounter">
+        <di:waypoint x="1695" y="110" />
+        <di:waypoint x="1695" y="216" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_GiveCounter" bpmnElement="MsgFlow_GiveCounter">
+        <di:waypoint x="1725" y="356" />
+        <di:waypoint x="1725" y="320" />
+        <di:waypoint x="1780" y="320" />
+        <di:waypoint x="1780" y="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_PayDelivery" bpmnElement="MsgFlow_PayDelivery">
+        <di:waypoint x="2025" y="110" />
+        <di:waypoint x="2025" y="730" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MsgFlow_GiveDelivery" bpmnElement="MsgFlow_GiveDelivery">
+        <di:waypoint x="2055" y="842" />
+        <di:waypoint x="2055" y="820" />
+        <di:waypoint x="2105" y="820" />
+        <di:waypoint x="2105" y="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

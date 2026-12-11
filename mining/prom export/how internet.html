@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Chord Diagram</title>
+	<!-- This diagram is developed based on Andrew's Chord Example http://bl.ocks.org/AndrewRP/7468330 -->
+	<style>
+	body { background: #fcfcfa; color: #333; font-family: "PT Serif", serif; margin: 1em auto 4em auto; position: relative; width: 960px; }
+	svg { font: 10px sans-serif; }
+	#circle circle { fill: none; pointer-events: all; }
+	path.chord { stroke: #000; stroke-width: .25px;}
+	#circle:hover path.fade { display: none; }
+	</style>
+	<script src="http://d3js.org/d3.v2.min.js?2.8.1"></script>
+</head>
+<body>
+<p></aside>
+<script>
+		var width = 720, height = 720, outerRadius = Math.min(width, height) / 2 - 10, innerRadius = outerRadius - 24;
+		var formatPercent = d3.format(".1%");
+		var arc = d3.svg.arc().innerRadius(innerRadius).outerRadius(outerRadius);
+		var layout = d3.layout.chord().padding(.04).sortSubgroups(d3.descending).sortChords(d3.ascending);
+		var path = d3.svg.chord().radius(innerRadius);
+		var svg = d3.select("body").append("svg").attr("width", width).attr("height", height).append("g").attr("id", "circle").attr("transform", "translate(" + width / 2 + "," + height / 2 + ")");
+		svg.append("circle").attr("r", outerRadius);
+		 
+var matrix = [
+[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+[0.0,0.0046822742474916385,0.06889632107023412,0.0,0.0,0.007357859531772575,0.0,0.0],
+[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+[0.0,0.0,0.024749163879598662,0.0,0.016053511705685617,0.0,0.0,0.0],
+[0.0,0.0,0.0,0.008026755852842809,0.0,0.0,0.004013377926421404,0.0]];
+
+var Chordnodes = ["","Harry","Jack","Patrick","Paul","Richard","Robert","William"];
+		var fill = d3.scale.ordinal().domain(d3.range(Chordnodes)).range(["#FF9999", "#99FF99", "#9999FF", "#AA5555", "#55AA55", "#5555AA", "#11AACC", "#CCAA11", "#AA11CC", "#AACC11", "#CC11AA", "#11CCAA", "#FF8877", "#8877FF"]);
+		layout.matrix(matrix);
+		var group = svg.selectAll(".group").data(layout.groups).enter().append("g").attr("class", "group").on("mouseover", mouseover);
+		var groupPath = group.append("path").attr("id", function(d, i) { return "group" + i; }).attr("d", arc).style("fill", function(d) { return fill(d.index); });
+		// Add a text label.
+		var groupText = group.append("text").attr("x", 6).attr("dy", 15);
+		groupText.append("textPath").attr("xlink:href", function(d, i) { return "#group" + i; }).text(function(d, i) { return Chordnodes[i]; });
+		// Remove the labels that don't fit. :(
+		groupText.filter(function(d, i) { return groupPath[0][i].getTotalLength() / 2 - 16 < this.getComputedTextLength(); }).remove();
+		// Add the chords.
+		var chord = svg.selectAll(".chord").data(layout.chords).enter().append("path").attr("class", "chord").style("fill", function(d) { var chColor = "#EEEEEE"; if(d.source.value>d.target.value) chColor = fill(d.source.index); if(d.source.value<d.target.value) chColor = fill(d.target.index); return chColor; })
+		.attr("d", path);
+		// Add an elaborate mouseover title for each chord.
+		chord.append("title").text(function(d) { return Chordnodes[d.source.index] + " -> " + Chordnodes[d.target.index] + ": " + formatPercent(d.source.value) + "\n" + Chordnodes[d.target.index] + " -> " + Chordnodes[d.source.index] + ": " + formatPercent(d.target.value); });
+		function mouseover(d, i) { chord.classed("fade", function(p) { return p.source.index != i && p.target.index != i; }); }
+	</script>
+<hr></hr>
+<p><ul> <li>You need to be connected to internet to see the Chord Diagram. The diagram can be available offline by downloading d3.js and configuring it.</li> <li>The huge number of nodes can result in empty diagram since there will be less than a pixel to show each node. We will solve this problem in future versions.</li> </ul></p>
+</body>
+</html>

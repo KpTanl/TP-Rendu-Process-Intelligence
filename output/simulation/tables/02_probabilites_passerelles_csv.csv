@@ -1,0 +1,12 @@
+﻿Passerelle / Décision,Branche,Observations CSV,Probabilité (%)
+Répartition des canaux (Start Events),Internet,185,56.574923547400616
+Répartition des canaux (Start Events),Phone,109,33.33333333333333
+Répartition des canaux (Start Events),Counter,33,10.091743119266056
+Gateway_Approve (Commande valide ?),Oui (validation directe),164,88.64864864864866
+Gateway_Approve (Commande valide ?),Non (contact client),21,11.351351351351353
+Gateway_CustomerDecision (Décision client ?),Modifier la commande,18,85.71428571428571
+Gateway_CustomerDecision (Décision client ?),Annuler la commande,3,14.285714285714285
+Gateway_DeliveryCheck (Phone uniquement),Oui (Livraison),65,59.63302752293578
+Gateway_DeliveryCheck (Phone uniquement),Non (Retrait comptoir),44,40.36697247706422
+Gateway_MorePizzas (Boucle cuisine),Oui (pizza suivante),131,28.79120879120879
+Gateway_MorePizzas (Boucle cuisine),Non (toutes prêtes),324,71.20879120879121
